@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/google-alert-processing/schemas/extraction_v1.json",
+  "title": "DataCenterAlertExtractionV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relevance",
+    "relevance_rationale",
+    "entities",
+    "infrastructure",
+    "timeline",
+    "citations",
+    "alert_category"
+  ],
+  "properties": {
+    "relevance": {
+      "type": "boolean",
+      "description": "True if the alert is substantively about data centers, colocation, hyperscale build-outs, power/water for DCs, or closely related infrastructure."
+    },
+    "relevance_rationale": {
+      "type": "string",
+      "description": "One or two sentences explaining why the content is or is not relevant."
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "companies",
+        "facility_or_project_name",
+        "location"
+      ],
+      "properties": {
+        "companies": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Named companies, utilities, or governments mentioned."
+        },
+        "facility_or_project_name": {
+          "type": ["string", "null"],
+          "description": "Specific facility, campus, or project codename if stated."
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["city", "region", "country"],
+          "properties": {
+            "city": { "type": ["string", "null"] },
+            "region": { "type": ["string", "null"] },
+            "country": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "infrastructure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "power_mw",
+        "sq_ft",
+        "capacity_notes",
+        "hyperscaler_or_cloud_mentions"
+      ],
+      "properties": {
+        "power_mw": {
+          "type": ["number", "null"],
+          "description": "IT or total power in MW if a number is stated; else null."
+        },
+        "sq_ft": {
+          "type": ["number", "null"],
+          "description": "Facility size in square feet if stated; else null."
+        },
+        "capacity_notes": {
+          "type": "string",
+          "description": "Free-text summary of racks, GPUs, MW ranges, or other capacity details."
+        },
+        "hyperscaler_or_cloud_mentions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "e.g. AWS, Azure, Google Cloud, Meta, Oracle Cloud if mentioned."
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["announced_date", "operational_date", "construction_phase"],
+      "properties": {
+        "announced_date": {
+          "type": ["string", "null"],
+          "description": "ISO-8601 date (YYYY-MM-DD) if a clear announcement date exists; else null."
+        },
+        "operational_date": {
+          "type": ["string", "null"],
+          "description": "ISO-8601 date if go-live / operational date is stated; else null."
+        },
+        "construction_phase": {
+          "type": ["string", "null"],
+          "description": "e.g. planning, permitting, construction, expansion — short phrase."
+        }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source_url_or_quote"],
+        "properties": {
+          "claim": { "type": "string" },
+          "source_url_or_quote": { "type": "string" }
+        }
+      },
+      "description": "Key claims mapped to a supporting URL from the alert or a short quoted span."
+    },
+    "alert_category": {
+      "type": "string",
+      "enum": [
+        "build_or_expansion",
+        "power_or_grid",
+        "water_or_cooling",
+        "regulation_or_permitting",
+        "financing_or_investment",
+        "partnership_or_customer",
+        "other_dc_news",
+        "not_applicable"
+      ]
+    }
+  }
+}
